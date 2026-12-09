@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+/*
+  SKAIRA design tokens – semantic, switch with the theme (html[data-theme]).
+  Brand palette A: Kohle #1C1C1C, Pergament #EDE6D8, Signalrot #B3261E.
+  Contrast values: docs/05-design/design-system.md.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  --bg: #ede6d8;          /* page ground (Pergament) */
+  --bg-alt: #f6f2ea;      /* alternating sections */
+  --surface: #fbf8f2;     /* cards */
+  --fg: #1c1c1c;          /* text (Kohle) 13.7:1 */
+  --muted-fg: #5c564c;    /* secondary text 5.9:1 */
+  --line: #d6cdbb;
+  --accent-fg: #b3261e;   /* red text/links 5.3:1 */
+  --inverse: #1c1c1c;     /* contrast sections (CTA, footer) */
+  --inverse-fg: #ede6d8;
+  --inverse-muted: #a8a196;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #1c1c1c;
+  --bg-alt: #222222;
+  --surface: #2a2a2a;
+  --fg: #ede6d8;          /* 13.7:1 */
+  --muted-fg: #a8a196;    /* 6.7:1 */
+  --line: #3a3632;
+  --accent-fg: #e8736a;   /* lighter red for text on dark, 5.8:1 */
+  --inverse: #111111;
+  --inverse-fg: #ede6d8;
+  --inverse-muted: #a8a196;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted-fg: var(--muted-fg);
+  --color-line: var(--line);
+  --color-accent-fg: var(--accent-fg);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+  --color-inverse-muted: var(--inverse-muted);
+}
+@theme {
+  --color-accent: #b3261e;        /* buttons (white text 6.5:1), both themes */
+  --color-accent-hover: #9a1f18;
+  --color-paper: #ede6d8;
+  --color-ink: #1c1c1c;
+
+  --font-sans: var(--font-brand), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, Menlo, monospace;
+  --radius-glass: 1.75rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    line-height: 1.05;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  a, button { touch-action: manipulation; }
+  ::selection { background: var(--color-accent); color: #fff; }
+}
+
+@layer components {
+/* ------------------------------------------------------------------ */
+/* Liquid glass – only for navigation and controls, never for content. */
+/* .glass = dark glass, .glass-light = light glass,                     */
+/* .glass-adaptive = follows the theme. Chromium adds rim lensing via   */
+/* useLiquidGlass (--lg-filter).                                        */
+/* ------------------------------------------------------------------ */
+.glass {
+  --glass-blur: 10px;
+  --glass-tint: rgb(28 28 28 / 0.3);
+  --glass-rim: rgb(255 255 255 / 0.2);
+  --glass-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+    inset 0 -1px 1px rgb(255 255 255 / 0.12),
+    inset 0 0 12px rgb(255 255 255 / 0.06),
+    0 10px 30px -12px rgb(0 0 0 / 0.5);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-glass);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.06)),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 60% at 30% 0%, rgb(255 255 255 / 0.22), transparent 60%);
+  mix-blend-mode: screen;
+}
+.glass-light,
+[data-theme="light"] .glass-adaptive {
+  --glass-tint: rgb(246 242 234 / 0.6);
+  --glass-rim: rgb(28 28 28 / 0.08);
+  --glass-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(28 28 28 / 0.04),
+    0 10px 30px -16px rgb(28 28 28 / 0.35);
+}
+.glass-dense { --glass-tint: rgb(28 28 28 / 0.8); --glass-blur: 24px; }
+.glass-light.glass-dense { --glass-tint: rgb(246 242 234 / 0.92); }
+html.refract .glass {
+  backdrop-filter: var(--lg-filter,) blur(var(--glass-blur)) saturate(180%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: #2a2a2a; }
+  .glass-light, [data-theme="light"] .glass-adaptive { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, html.refract .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #2a2a2a;
+  }
+  .glass-light, [data-theme="light"] .glass-adaptive,
+  html.refract .glass-light, html.refract [data-theme="light"] .glass-adaptive { background: var(--surface); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll story: SKAIRA unfolds into its meaning and our offer         */
+/* (src/components/home/ScrollStory.tsx). JS writes transforms/opacity */
+/* from scroll progress; these rules are the static base.              */
+/* ------------------------------------------------------------------ */
+.hero-word {
+  font-size: clamp(3.4rem, 22vw, 20rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+.story-stage { height: 380vh; }
+.story-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.story-letter { display: inline-block; transform-origin: 0 0; will-change: transform; }
+.story-rows { position: absolute; }
+.story-row-font {
+  /* height-based, but capped by width so "Automatisierung" never runs into the service column */
+  font-size: clamp(1.9rem, min(8vh, 9vw), 5.25rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+@media (min-width: 768px) {
+  .story-row-font { font-size: clamp(1.9rem, min(8vh, 5.4vw), 5.25rem); }
+}
+.story-ph { visibility: hidden; }
+.story-word { clip-path: inset(-25% 100% -35% 0); opacity: 0; }
+.story-service, .story-heading { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No pinning or morphing: hero on top, the meaning as a static list below. */
+  .story-stage { height: auto; }
+  .story-pin { position: static; height: auto; overflow: visible; }
+  .story-rows { position: static; margin-top: 4rem; translate: none !important; } /* beats the utility -translate-y-1/2 */
+  .story-ph { visibility: visible; }
+  .story-word { clip-path: none; opacity: 1; }
+  .story-service, .story-heading { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Intro: the lying S morphs into the hero S (see Intro.tsx).           */
+/* Played/forced by the boot script in layout.tsx.                     */
+/* ------------------------------------------------------------------ */
+.intro { display: none; }
+html[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  background: var(--bg);
+}
+html[data-intro] { overflow: hidden; }
+html[data-intro="play"] [data-hero-s] { visibility: hidden; }
+html[data-intro="play"] [data-hero-rest],
+html[data-intro="play"] [data-hero-fade] { opacity: 0; }
+.intro-s {
+  position: absolute;
+  display: block;
+  color: var(--fg);
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page sheet + footer reveal: the content lifts off like a sheet and   */
+/* uncovers the footer pinned beneath it. Only where the footer fits    */
+/* into the viewport; elsewhere the footer simply follows.             */
+/* ------------------------------------------------------------------ */
+.page-sheet { position: relative; z-index: 1; background: var(--bg); }
+.footer-word {
+  font-size: clamp(3.4rem, 21vw, 19.5rem);
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  margin-bottom: -0.03em;
+}
+@media (min-width: 1024px) and (min-height: 760px) {
+  .page-sheet {
+    overflow: clip; /* clips section backgrounds to the rounded edge; keeps sticky working */
+    border-radius: 0 0 2.75rem 2.75rem;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55);
+  }
+  .footer-reveal { position: sticky; bottom: 0; z-index: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Red field: animated background (src/components/visual/RedField.tsx) */
+/* ------------------------------------------------------------------ */
+.red-field {
+  --rf-1: rgb(179 38 30 / 0.42);   /* Signalrot */
+  --rf-2: rgb(232 115 106 / 0.38); /* coral */
+  --rf-3: rgb(242 184 168 / 0.55); /* warm blush */
+  --rf-4: rgb(140 28 22 / 0.22);   /* deep red */
+  --rf-glow: rgb(179 38 30 / 0.28);
+  --rf-grain-opacity: 0.18;
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-theme="dark"] .red-field,
+.red-field.rf-dark {
+  --rf-1: rgb(179 38 30 / 0.85);
+  --rf-2: rgb(110 18 13 / 0.95);
+  --rf-3: rgb(232 115 106 / 0.35);
+  --rf-4: rgb(70 10 7 / 0.9);
+  --rf-glow: rgb(214 62 50 / 0.45);
+  --rf-grain-opacity: 0.12;
+}
+.rf-stage {
+  position: absolute;
+  inset: -20%;
+  /* scroll coupling: the field turns and lifts while the story plays */
+  transform: rotate(calc(var(--story-p, 0) * 28deg)) scale(calc(1 + var(--story-p, 0) * 0.18))
+    translateY(calc(var(--story-p, 0) * -6%));
+  transition: transform 0.2s linear;
+}
+.rf-blob {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+.rf-b1 { left: 38%; top: 8%;  background: radial-gradient(closest-side, var(--rf-1), transparent); animation: rf-a 26s ease-in-out infinite alternate; }
+.rf-b2 { left: 58%; top: 34%; background: radial-gradient(closest-side, var(--rf-2), transparent); animation: rf-b 31s ease-in-out infinite alternate; }
+.rf-b3 { left: 14%; top: 30%; background: radial-gradient(closest-side, var(--rf-3), transparent); animation: rf-c 23s ease-in-out infinite alternate; }
+.rf-b4 { left: 44%; top: 46%; background: radial-gradient(closest-side, var(--rf-4), transparent); animation: rf-d 37s ease-in-out infinite alternate; }
+@keyframes rf-a { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-14vw, 9vh) scale(1.18); } 100% { transform: translate(8vw, -6vh) scale(0.92); } }
+@keyframes rf-b { 0% { transform: translate(0, 0) scale(1.1); } 50% { transform: translate(-20vw, -12vh) scale(0.9); } 100% { transform: translate(-6vw, 10vh) scale(1.2); } }
+@keyframes rf-c { 0% { transform: translate(0, 0) scale(0.9); } 50% { transform: translate(16vw, -10vh) scale(1.15); } 100% { transform: translate(24vw, 8vh) scale(1); } }
+@keyframes rf-d { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(10vw, 12vh) scale(1.25); } 100% { transform: translate(-12vw, -4vh) scale(0.95); } }
+.rf-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--rf-glow), transparent);
+  will-change: transform;
+}
+.rf-grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--rf-grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.rf-paused .rf-blob { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .rf-blob { animation: none; }
+  .rf-stage { transform: none; transition: none; }
+}
+
+/* Footer wordmark fills its container exactly (container query units). */
+.footer-fit { container-type: inline-size; }
+.footer-fit .footer-word { font-size: 25.2cqi; }
+.footer-word > div { padding-inline-end: 0.05em; } /* room for the last letter's overhang */
+
+/* the lying-S lines drift gently with the red field */
+.rf-waves { animation: rf-waves 40s ease-in-out infinite alternate; }
+@keyframes rf-waves { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-4%, 2%, 0); } }
+/* footer: field fades in from the top so the link area stays calm */
+.rf-footer { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%); mask-image: linear-gradient(to bottom, transparent, #000 45%); }
+@media (prefers-reduced-motion: reduce) { .rf-waves { animation: none; } }
+}
