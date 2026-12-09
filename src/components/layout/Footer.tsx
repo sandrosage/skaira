@@ -58,8 +58,7 @@ export function Footer() {
   );
 }
 
-// Cached so the static page can be prerendered; refreshes with the next build.
-async function CopyrightYear() {
-  "use cache";
+// Evaluated at build time (static export); refreshes with the next build.
+function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
